@@ -21,6 +21,9 @@ dependencies = [
 [project.scripts]
 main = "absig.main:main"
 cr = "absig.clinical_relevance:main"
+heatmaps = "absig.heatmaps:main"
+roc = "absig.roc_overlap:main"
+peptides = "absig.peptides:main"
 
 [build-system]
 requires = ["uv_build>=0.12.19,<0.13.0"]

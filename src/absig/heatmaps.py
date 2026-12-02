@@ -9,7 +9,6 @@ from absig.util import get_peptides, without_edge_peptides
 
 
 def plot_control_heatmaps(df):
-    df = without_edge_peptides(df)
     peptides = get_peptides(df)
 
     df_vacc = df.filter(pl.col("is_vaccinated"))
@@ -167,6 +166,7 @@ def plot_heatmaps(df):
 
 def main():
     df = load_peptide_data()
+    df = without_edge_peptides(df)
 
     df_ctrl = df.filter(pl.col("is_control") == True).drop("is_control")
     plot_control_heatmaps(df_ctrl)

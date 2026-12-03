@@ -12,8 +12,10 @@ from sklearn.svm import SVC
 
 from absig.data import load_peptide_data, load_sequence
 from absig.util import (
+    ensure_results,
     filter_peptides_by_variance,
     get_peptides,
+    results_dir,
     set_rc_params,
     without_edge_peptides,
 )
@@ -206,7 +208,7 @@ def plot_epitope_landscape_peptide_axis(df_model, use_vaccinated):
         hspace=0.18,
     )
 
-    file_path = f"results/epitope_landscape_peptide_axis_{label}.png"
+    file_path = results_dir / f"epitope_landscape_peptide_axis_{label}.png"
     plt.savefig(file_path, dpi=600)
     print(f"Saved peptide-axis epitope landscape to {file_path}")
 
@@ -386,7 +388,7 @@ def roc_models(df, is_vaccinated=False):
         .drop("start")
     )
 
-    out_csv = f"results/model_feature_values_{label}.csv"
+    out_csv = results_dir / f"model_feature_values_{label}.csv"
 
     feat_table.write_csv(out_csv)
 
@@ -397,6 +399,7 @@ def roc_models(df, is_vaccinated=False):
 
 def main():
     set_rc_params()
+    ensure_results()
     df_full = load_peptide_data()
     df_full = df_full.filter(pl.col("is_control") == False).drop("is_control")
     df_full = without_edge_peptides(df_full)
@@ -408,7 +411,7 @@ def main():
     selected_peptides = get_peptides(df)
 
     pl.DataFrame({"peptide": selected_peptides}).write_csv(
-        "results/top50_variance_peptides.csv"
+        results_dir / "top50_variance_peptides.csv"
     )
 
     print("Saved top50 variance peptides")
@@ -424,8 +427,8 @@ def main():
     df_model_unvacc = expand_model_features_to_all_peptides(feat_unvacc, pos_all)
     df_model_vacc = expand_model_features_to_all_peptides(feat_vacc, pos_all)
 
-    df_model_unvacc.write_csv("results/model_feature_positions_unvaccinated.csv")
-    df_model_vacc.write_csv("results/model_feature_positions_vaccinated.csv")
+    df_model_unvacc.write_csv(results_dir / "model_feature_positions_unvaccinated.csv")
+    df_model_vacc.write_csv(results_dir / "model_feature_positions_vaccinated.csv")
 
     plot_epitope_landscape_peptide_axis(
         df_model_unvacc,

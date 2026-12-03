@@ -5,7 +5,7 @@ from matplotlib.cm import ScalarMappable
 from matplotlib.colors import Normalize
 
 from absig.data import load_peptide_data
-from absig.util import get_peptides, without_edge_peptides
+from absig.util import ensure_results, get_peptides, results_dir, without_edge_peptides
 
 
 def plot_control_heatmaps(df):
@@ -94,11 +94,11 @@ def plot_control_heatmaps(df):
     cbar.set_label("Correlation")
 
     plt.savefig(
-        "results/heatmaps_naive_vaccinated.png",
+        results_dir / "heatmaps_naive_vaccinated.png",
         dpi=600,
     )
 
-    print("Heatmaps saved to results/heatmaps_naive_vaccinated.png")
+    print(f"Heatmaps saved to {results_dir / 'heatmaps_naive_vaccinated.png'}")
 
 
 def plot_heatmaps(df):
@@ -160,11 +160,12 @@ def plot_heatmaps(df):
     cbar = fig.colorbar(sm, ax=axes, shrink=0.4, location="bottom", pad=0.05)
     cbar.set_label("Correlation")
 
-    plt.savefig("results/heatmaps.png", dpi=600)
-    print("Heatmaps saved to results/heatmaps.png")
+    plt.savefig(results_dir / "heatmaps.png", dpi=600)
+    print(f"Heatmaps saved to {results_dir / 'heatmaps.png'}")
 
 
 def main():
+    ensure_results()
     df = load_peptide_data()
     df = without_edge_peptides(df)
 

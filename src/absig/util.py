@@ -1,7 +1,16 @@
-import sys
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 import polars as pl
+
+data_dir = Path("data")
+results_dir = Path("results")
+
+
+def ensure_dir(path: Path) -> Path:
+    """Create directory if it doesn't exist and return the path."""
+    path.mkdir(parents=True, exist_ok=True)
+    return path
 
 
 def set_rc_params():
@@ -35,6 +44,11 @@ def without_edge_peptides(df):
     }
     new_cols = [col for col in df.columns if col not in edge_peptides]
     return df.select(new_cols)
+
+
+def ensure_results() -> Path:
+    """Ensure the results directory exists."""
+    return ensure_dir(results_dir)
 
 
 def filter_peptides_by_variance(df, top_n=50):

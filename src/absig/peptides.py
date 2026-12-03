@@ -14,8 +14,10 @@ from statsmodels.stats.multitest import multipletests
 
 from absig.data import load_peptide_data, load_sequence
 from absig.util import (
+    ensure_results,
     filter_peptides_by_variance,
     get_peptides,
+    results_dir,
     set_rc_params,
     without_edge_peptides,
 )
@@ -245,7 +247,7 @@ def plot_epitope_overlap(df, use_vaccinated, gaps=False):
 
     plt.tight_layout()
     gaps_label = "gaps" if gaps else "no_gaps"
-    file_base = f"results/epitome_overlap_{label}_{gaps_label}"
+    file_base = results_dir / f"epitome_overlap_{label}_{gaps_label}"
     # High-resolution raster image
     plt.savefig(f"{file_base}.png", dpi=600, bbox_inches="tight")
     # Vector graphic
@@ -365,9 +367,7 @@ def roc_models(df, is_vaccinated=False):
     title = f"{'$Vaccinated$' if is_vaccinated else '$Unvaccinated$'} Cohorts"
     plt.title(title, fontsize=16, fontweight="bold")
     plt.tight_layout()
-    img_path = (
-        f"results/roc_curves_{'vaccinated' if is_vaccinated else 'unvaccinated'}.png"
-    )
+    img_path = results_dir / f"roc_curves_{'vaccinated' if is_vaccinated else 'unvaccinated'}.png"
     plt.savefig(img_path, dpi=600)
     print(f"ROC curves saved to {img_path}")
 
@@ -391,9 +391,9 @@ def roc_models(df, is_vaccinated=False):
     plt.xlabel("Mean feature importance")
     plt.title(f"Top {top_n} RF features ${label}$", fontweight="bold")
     plt.tight_layout()
-    plt.savefig(f"results/rf_feature_importance_{label}.png", dpi=600)
+    plt.savefig(results_dir / f"rf_feature_importance_{label}.png", dpi=600)
     print(
-        f"RF feature importance plot saved to results/rf_feature_importance_{label}.png"
+        f"RF feature importance plot saved to {results_dir / f'rf_feature_importance_{label}.png'}"
     )
 
 
@@ -502,12 +502,13 @@ def plot_surrogate_tree(df, is_vaccinated=False):
     # Prevent overlapping boxes
     plt.subplots_adjust(left=0.02, right=0.98, top=0.92, bottom=0.02)
 
-    file_path = f"results/surrogate_tree_{label}.png"
+    file_path = results_dir / f"surrogate_tree_{label}.png"
     plt.savefig(file_path, dpi=600)
 
 
 def main():
     set_rc_params()
+    ensure_results()
 
     df_full = load_peptide_data()
     df_full = df_full.filter(pl.col("is_control") == False).drop("is_control")
@@ -517,7 +518,7 @@ def main():
     selected_peptides = get_peptides(df)
 
     pl.DataFrame({"peptide": selected_peptides}).write_csv(
-        "results/top50_variance_peptides.csv"
+        results_dir / "top50_variance_peptides.csv"
     )
 
     print("Saved top50 variance peptides")

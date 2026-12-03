@@ -1,8 +1,13 @@
 #!/usr/bin/env uv run
 """Generate a synthetic dataset resembling the antibody / post-COVID (PCS) data."""
 
+from pathlib import Path
+
 import numpy as np
 import polars as pl
+
+DATA_DIR = Path("data")
+DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def generate_dataset_pcs(n: int = 200, seed: int = 42):
@@ -94,9 +99,9 @@ def generate_dataset_pcs(n: int = 200, seed: int = 42):
         .otherwise(pl.col("DLCo"))
         .alias("DLCo")
     ).drop("__dlco_missing")
-    df.write_csv("data/pcs_synthetic.csv")
+    df.write_csv(DATA_DIR / "pcs_synthetic.csv")
     print(
-        f"Generated synthetic dataset with {n} rows and saved to data/pcs_synthetic.csv"
+        f"Generated synthetic dataset with {n} rows and saved to {DATA_DIR / 'pcs_synthetic.csv'}"
     )
 
 
@@ -174,9 +179,9 @@ def generate_peptide_data(
     bool_cols = ["is_vaccinated", "PCS", "is_control"]
     schema = {c: pl.Boolean for c in bool_cols} | {c: pl.Float64 for c in peptides}
     df = pl.DataFrame(data, schema=schema)
-    df.write_csv("data/peptides_synthetic.csv")
+    df.write_csv(DATA_DIR / "peptides_synthetic.csv")
     print(
-        f"Generated synthetic peptide data with {n_rows} rows and saved to data/peptides_synthetic.csv"
+        f"Generated synthetic peptide data with {n_rows} rows and saved to {DATA_DIR / 'peptides_synthetic.csv'}"
     )
 
 

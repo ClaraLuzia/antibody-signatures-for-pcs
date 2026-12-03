@@ -11,6 +11,7 @@ from sklearn.preprocessing import StandardScaler
 from statsmodels.stats.multitest import multipletests
 
 from absig.data import load_pcs_data
+from absig.util import ensure_results, results_dir
 
 
 def boxplots(df, clusters):
@@ -80,7 +81,7 @@ def boxplots(df, clusters):
         )
 
         ax.set_ylabel(features[feature], fontsize=12)
-    filename = "results/boxplots.png"
+    filename = results_dir / "boxplots.png"
     plt.tight_layout()
     plt.savefig(filename, dpi=600)
     print(f"Saved boxplots to {filename}")
@@ -128,7 +129,7 @@ def vaccination_status_by_cluster(df, clusters):
 
     plt.figtext(0.5, 0.91, f"χ² = {chi2:.3f}, p = {p:.3f}", ha="center", fontsize=11)
 
-    file_name = "results/vaccination_status_by_cluster.png"
+    file_name = results_dir / "vaccination_status_by_cluster.png"
 
     plt.tight_layout()
     plt.savefig(file_name, dpi=600)
@@ -244,7 +245,7 @@ def boxplot_peptides(df, peptides, clusters):
         ax.set_title(f"{labels[i]}\n p={p:.3f} \n q={q:.3f}")
         ax.set_ylabel(labels[i])
 
-    filename = "results/boxplots_peptides.png"
+    filename = results_dir / "boxplots_peptides.png"
     plt.tight_layout()
     plt.savefig(filename, dpi=600)
     print(f"Saved peptide plot boxplots to {filename}")
@@ -298,7 +299,7 @@ def radar_plots(peptides, clusters):
     ax.legend(loc="upper right", bbox_to_anchor=(1.25, 1.05))
 
     plt.tight_layout()
-    filename = "results/radar_plot.png"
+    filename = results_dir / "radar_plot.png"
     plt.savefig(filename, dpi=600)
     print(f"Saved radar plot to {filename}")
     m_0 = peptides["median_0"].to_numpy()
@@ -343,7 +344,7 @@ def radar_plots(peptides, clusters):
     ax.legend(loc="upper right", bbox_to_anchor=(1.25, 1.1))
 
     plt.tight_layout()
-    filename = "results/radar_plot_medians.png"
+    filename = results_dir / "radar_plot_medians.png"
     plt.savefig(filename, dpi=600)
     print(f"Saved radar plot with medians to {filename}")
 
@@ -397,7 +398,7 @@ def forest_plot(peptides):
     ax.spines["right"].set_visible(False)
 
     plt.tight_layout()
-    file_name = "results/forest_plot.png"
+    file_name = results_dir / "forest_plot.png"
     plt.savefig(file_name, dpi=600)
     print(f"Saved forest plot to {file_name}")
 
@@ -465,12 +466,13 @@ def roc_curves(df, peptides):
 
     plt.legend()
     plt.tight_layout()
-    filename = "results/roc_curves.png"
+    filename = results_dir / "roc_curves.png"
     plt.savefig(filename, dpi=600)
     print(f"Saved ROC curves to {filename}")
 
 
 def main():
+    ensure_results()
     df = load_pcs_data()
     clusters = [
         {"id": "low_6MWT", "label": "Low 6MWT", "color": "#9DD6BF"},
